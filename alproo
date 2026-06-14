@@ -1,0 +1,334 @@
+package main
+
+import "fmt"
+
+type Kandidat struct {
+	NomorUrut int
+	Nama      string
+	VisiMisi  string
+	Suara     int
+}
+
+var dataKandidat [100]Kandidat
+var jumlahKandidat int
+
+// ================== CREATE ==================
+func tambahKandidat() {
+	var k Kandidat
+
+	fmt.Println("\n=== Tambah Kandidat ===")
+
+	fmt.Print("Nomor Urut : ")
+	fmt.Scan(&k.NomorUrut)
+
+	fmt.Print("Nama Kandidat : ")
+	fmt.Scan(&k.Nama)
+
+	fmt.Print("Visi Misi : ")
+	fmt.Scan(&k.VisiMisi)
+
+	k.Suara = 0
+
+	dataKandidat[jumlahKandidat] = k
+	jumlahKandidat++
+
+	fmt.Println("Kandidat berhasil ditambahkan!")
+}
+
+// ================== READ ==================
+func tampilKandidat() {
+	fmt.Println("\n=== Data Kandidat ===")
+
+	if jumlahKandidat == 0 {
+		fmt.Println("Belum ada data kandidat")
+		return
+	}
+
+	for i := 0; i < jumlahKandidat; i++ {
+		fmt.Println("---------------------------")
+		fmt.Println("Nomor Urut :", dataKandidat[i].NomorUrut)
+		fmt.Println("Nama       :", dataKandidat[i].Nama)
+		fmt.Println("Visi Misi  :", dataKandidat[i].VisiMisi)
+		fmt.Println("Suara      :", dataKandidat[i].Suara)
+	}
+}
+
+// ================== UPDATE ==================
+func ubahKandidat() {
+	var nomor int
+	var ditemukan bool = false
+
+	fmt.Println("\n=== Ubah Kandidat ===")
+	fmt.Print("Masukkan nomor urut kandidat: ")
+	fmt.Scan(&nomor)
+
+	for i := 0; i < jumlahKandidat; i++ {
+		if dataKandidat[i].NomorUrut == nomor {
+
+			fmt.Print("Nama Baru : ")
+			fmt.Scan(&dataKandidat[i].Nama)
+
+			fmt.Print("Visi Misi Baru : ")
+			fmt.Scan(&dataKandidat[i].VisiMisi)
+
+			ditemukan = true
+			fmt.Println("Data berhasil diubah!")
+		}
+	}
+
+	if !ditemukan {
+		fmt.Println("Kandidat tidak ditemukan")
+	}
+}
+
+// ================== DELETE ==================
+func hapusKandidat() {
+	var nomor int
+	var index int = -1
+
+	fmt.Println("\n=== Hapus Kandidat ===")
+	fmt.Print("Masukkan nomor urut kandidat: ")
+	fmt.Scan(&nomor)
+
+	for i := 0; i < jumlahKandidat; i++ {
+		if dataKandidat[i].NomorUrut == nomor {
+			index = i
+		}
+	}
+
+	if index == -1 {
+		fmt.Println("Kandidat tidak ditemukan")
+		return
+	}
+
+	for i := index; i < jumlahKandidat-1; i++ {
+		dataKandidat[i] = dataKandidat[i+1]
+	}
+
+	jumlahKandidat--
+
+	fmt.Println("Kandidat berhasil dihapus!")
+}
+
+// ================== VOTING ==================
+func voting() {
+	var nomor int
+	var ditemukan bool = false
+
+	fmt.Println("\n=== Voting ===")
+	tampilKandidat()
+
+	fmt.Print("Pilih nomor urut kandidat: ")
+	fmt.Scan(&nomor)
+
+	for i := 0; i < jumlahKandidat; i++ {
+		if dataKandidat[i].NomorUrut == nomor {
+			dataKandidat[i].Suara++
+			ditemukan = true
+
+			fmt.Println("Vote berhasil!")
+		}
+	}
+
+	if !ditemukan {
+		fmt.Println("Kandidat tidak ditemukan")
+	}
+}
+
+// ================== SEQUENTIAL SEARCH ==================
+func sequentialSearch() {
+	var target int
+	var ditemukan bool = false
+
+	fmt.Println("\n=== Sequential Search ===")
+	fmt.Print("Masukkan nomor urut kandidat: ")
+	fmt.Scan(&target)
+
+	for i := 0; i < jumlahKandidat; i++ {
+		if dataKandidat[i].NomorUrut == target {
+
+			fmt.Println("Data ditemukan")
+			fmt.Println("Nama :", dataKandidat[i].Nama)
+			fmt.Println("Visi Misi :", dataKandidat[i].VisiMisi)
+			fmt.Println("Suara :", dataKandidat[i].Suara)
+
+			ditemukan = true
+		}
+	}
+
+	if !ditemukan {
+		fmt.Println("Data tidak ditemukan")
+	}
+}
+
+// ================== INSERTION SORT ==================
+func insertionSortNomor() {
+	for i := 1; i < jumlahKandidat; i++ {
+
+		temp := dataKandidat[i]
+		j := i - 1
+
+		for j >= 0 && dataKandidat[j].NomorUrut > temp.NomorUrut {
+			dataKandidat[j+1] = dataKandidat[j]
+			j--
+		}
+
+		dataKandidat[j+1] = temp
+	}
+
+	fmt.Println("Data berhasil diurutkan berdasarkan nomor urut")
+}
+
+// ================== BINARY SEARCH ==================
+func binarySearch() {
+	var target int
+
+	insertionSortNomor()
+
+	fmt.Println("\n=== Binary Search ===")
+	fmt.Print("Masukkan nomor urut kandidat: ")
+	fmt.Scan(&target)
+
+	kiri := 0
+	kanan := jumlahKandidat - 1
+	ditemukan := false
+
+	for kiri <= kanan {
+
+		tengah := (kiri + kanan) / 2
+
+		if dataKandidat[tengah].NomorUrut == target {
+
+			fmt.Println("Data ditemukan")
+			fmt.Println("Nama :", dataKandidat[tengah].Nama)
+			fmt.Println("Visi Misi :", dataKandidat[tengah].VisiMisi)
+			fmt.Println("Suara :", dataKandidat[tengah].Suara)
+
+			ditemukan = true
+			break
+
+		} else if target < dataKandidat[tengah].NomorUrut {
+			kanan = tengah - 1
+		} else {
+			kiri = tengah + 1
+		}
+	}
+
+	if !ditemukan {
+		fmt.Println("Data tidak ditemukan")
+	}
+}
+
+// ================== SELECTION SORT ==================
+func selectionSortSuara() {
+	for i := 0; i < jumlahKandidat-1; i++ {
+
+		max := i
+
+		for j := i + 1; j < jumlahKandidat; j++ {
+
+			if dataKandidat[j].Suara > dataKandidat[max].Suara {
+				max = j
+			}
+		}
+
+		dataKandidat[i], dataKandidat[max] =
+			dataKandidat[max], dataKandidat[i]
+	}
+
+	fmt.Println("Data berhasil diurutkan berdasarkan suara terbanyak")
+}
+
+// ================== STATISTIK ==================
+func statistikSuara() {
+	var total int
+
+	fmt.Println("\n=== Statistik Voting ===")
+
+	for i := 0; i < jumlahKandidat; i++ {
+		total += dataKandidat[i].Suara
+	}
+
+	if total == 0 {
+		fmt.Println("Belum ada suara masuk")
+		return
+	}
+
+	for i := 0; i < jumlahKandidat; i++ {
+
+		persen :=
+			float64(dataKandidat[i].Suara) /
+				float64(total) * 100
+
+		fmt.Printf("%s = %.2f%%\n",
+			dataKandidat[i].Nama,
+			persen)
+	}
+
+	fmt.Println("Total suara masuk :", total)
+}
+
+// ================== MENU ==================
+func menu() {
+	var pilih int
+
+	for {
+		fmt.Println("\n===== E-VOTING =====")
+		fmt.Println("1. Tambah Kandidat")
+		fmt.Println("2. Tampilkan Kandidat")
+		fmt.Println("3. Ubah Kandidat")
+		fmt.Println("4. Hapus Kandidat")
+		fmt.Println("5. Voting")
+		fmt.Println("6. Sequential Search")
+		fmt.Println("7. Binary Search")
+		fmt.Println("8. Selection Sort")
+		fmt.Println("9. Statistik Voting")
+		fmt.Println("10. Keluar")
+
+		fmt.Print("Pilih menu: ")
+		fmt.Scan(&pilih)
+
+		switch pilih {
+
+		case 1:
+			tambahKandidat()
+
+		case 2:
+			tampilKandidat()
+
+		case 3:
+			ubahKandidat()
+
+		case 4:
+			hapusKandidat()
+
+		case 5:
+			voting()
+
+		case 6:
+			sequentialSearch()
+
+		case 7:
+			binarySearch()
+
+		case 8:
+			selectionSortSuara()
+			tampilKandidat()
+
+		case 9:
+			statistikSuara()
+
+		case 10:
+			fmt.Println("Program selesai")
+			return
+
+		default:
+			fmt.Println("Menu tidak tersedia")
+		}
+	}
+}
+
+// ================== MAIN ==================
+func main() {
+	menu()
+}
